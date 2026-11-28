@@ -1,6 +1,11 @@
-{pkgs, ...}: {
+{
+  pkgs,
+  lib,
+  ...
+}: {
   programs.firefox = {
-    enable = true;
+    # Shared across darwin/linux hosts: only enable where the package builds.
+    enable = lib.meta.availableOn pkgs.stdenv.hostPlatform pkgs.firefox;
     languagePacks = ["zh-TW" "en"];
 
     policies = {
