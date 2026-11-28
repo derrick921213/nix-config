@@ -24,15 +24,19 @@
     user,
     hostModule,
     pkgs,
+    extraModules ? [],
+    hostMeta ? {},
     specialArgs ? {},
   }:
     nix-darwin.lib.darwinSystem {
       inherit system pkgs;
-      specialArgs = specialArgs // {inherit self user;};
-      modules = [
-        hostModule
-        (import (self + "/hosts/common/darwin-common.nix"))
-      ];
+      specialArgs = specialArgs // {inherit self user hostMeta;};
+      modules =
+        [
+          hostModule
+          (import (self + "/hosts/common/darwin-common.nix"))
+        ]
+        ++ extraModules;
     };
 
   # Shared by nixosSystem and colmena, so both evaluate the same host.
@@ -70,12 +74,15 @@
     user,
     homeModule,
     pkgs,
+    homeManagerSrc ? home-manager-unstable,
+    extraModules ? [],
+    hostMeta ? {},
     extraSpecialArgs ? {},
   }:
-    home-manager-unstable.lib.homeManagerConfiguration {
+    homeManagerSrc.lib.homeManagerConfiguration {
       inherit pkgs;
-      modules = [homeModule];
-      extraSpecialArgs = extraSpecialArgs // {inherit self user;};
+      modules = [homeModule] ++ extraModules;
+      extraSpecialArgs = extraSpecialArgs // {inherit self user hostMeta;};
     };
 
   mkOutputs = {
@@ -85,7 +92,6 @@
   }: let
     defs = import (self + "/hosts/defs.nix") {inherit self inputs;};
 
-    # mkPkgs = system: mkPkgsFor {inherit system overlays allowUnfree;};
     mkPkgsUnstable = system:
       mkPkgsFor {
         inherit system overlays allowUnfree;
@@ -104,7 +110,10 @@
         system = spec.system;
         user = spec.user;
         hostModule = spec.module;
+        # ponytail: darwin always tracks unstable (nix-darwin master); pkgsChannel ignored here.
         pkgs = mkPkgsUnstable spec.system;
+        extraModules = spec.extraModules or [];
+        hostMeta = spec;
         specialArgs = {
           inherit inputs;
           hostname = name;
@@ -147,13 +156,24 @@
       // mkNixosArgs (removeAttrs p ["system" "pkgs" "nixpkgsSrc"]))
     nixosHostParams;
 
-    mkHomeSet = nixpkgs.lib.mapAttrs' (name: spec: {
+    mkHomeSet = nixpkgs.lib.mapAttrs' (name: spec: let
+      stable = (spec.pkgsChannel or "unstable") == "stable";
+    in {
       name = name;
       value = mkHome {
         system = spec.system;
         user = spec.user;
         homeModule = spec.module;
-        pkgs = mkPkgsUnstable spec.system;
+        pkgs =
+          if stable
+          then mkPkgsStable spec.system
+          else mkPkgsUnstable spec.system;
+        homeManagerSrc =
+          if stable
+          then home-manager-stable
+          else home-manager-unstable;
+        extraModules = spec.extraModules or [];
+        hostMeta = spec;
         extraSpecialArgs = {
           inherit inputs;
           hostname = name;
