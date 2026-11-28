@@ -35,36 +35,35 @@
       ];
     };
 
-  mkNixosHost = {
-    system,
+  # Shared by nixosSystem and colmena, so both evaluate the same host.
+  mkNixosArgs = {
     user,
     hostModule,
-    pkgs,
-    nixpkgsSrc,
     stateVersion ? "25.11",
     homeManagerModule,
     extraModules ? [],
     hostMeta ? {},
     specialArgs ? {},
-  }:
-    nixpkgsSrc.lib.nixosSystem {
-      inherit system pkgs;
-      specialArgs = specialArgs // {inherit self user hostMeta;};
-      modules =
-        [
-          hostModule
-          homeManagerModule
-          {system.stateVersion = stateVersion;}
-          (import (self + "/hosts/common/nixos-common.nix"))
-          #home-manager-stable.nixosModules.home-manager
-          # {
-          #   home-manager.useGlobalPkgs = true;
-          #   home-manager.useUserPackages = true;
-          #   home-manager.extraSpecialArgs = {inherit inputs self user;};
-          # }
-        ]
-        ++ extraModules;
-    };
+  }: {
+    specialArgs = specialArgs // {inherit self user hostMeta;};
+    modules =
+      [
+        hostModule
+        homeManagerModule
+        {system.stateVersion = stateVersion;}
+        (import (self + "/hosts/common/nixos-common.nix"))
+      ]
+      ++ extraModules;
+  };
+
+  mkNixosHost = {
+    system,
+    pkgs,
+    nixpkgsSrc,
+    ...
+  } @ args:
+    nixpkgsSrc.lib.nixosSystem ({inherit system pkgs;}
+      // mkNixosArgs (removeAttrs args ["system" "pkgs" "nixpkgsSrc"]));
 
   mkHome = {
     system,
@@ -113,41 +112,40 @@
       };
     }) (defs.darwin or {});
 
-    mkNixosSet = nixpkgs.lib.mapAttrs' (name: spec: {
-      name = name;
-      value = let
-        channel = spec.pkgsChannel or "stable";
-        pkgs' =
-          if channel == "unstable"
-          then mkPkgsUnstable spec.system
-          else mkPkgsStable spec.system;
-
-        homeManagerModule' =
-          if channel == "unstable"
-          then home-manager-unstable.nixosModules.home-manager
-          else home-manager-stable.nixosModules.home-manager;
-
-        nixpkgsSrc' =
-          if channel == "unstable"
-          then nixpkgs
-          else nixpkgs-stable;
-      in
-        mkNixosHost {
-          system = spec.system;
-          user = spec.user;
-          hostModule = spec.module;
-          stateVersion = spec.stateVersion or "25.11";
-          extraModules = spec.extraModules or [];
-          hostMeta = spec;
-          pkgs = pkgs';
-          nixpkgsSrc = nixpkgsSrc';
-          homeManagerModule = homeManagerModule';
-          specialArgs = {
-            inherit inputs;
-            hostname = name;
-          };
-        };
+    nixosHostParams = nixpkgs.lib.mapAttrs (name: spec: let
+      unstable = (spec.pkgsChannel or "stable") == "unstable";
+    in {
+      system = spec.system;
+      user = spec.user;
+      hostModule = spec.module;
+      stateVersion = spec.stateVersion or "25.11";
+      extraModules = spec.extraModules or [];
+      hostMeta = spec;
+      pkgs =
+        if unstable
+        then mkPkgsUnstable spec.system
+        else mkPkgsStable spec.system;
+      nixpkgsSrc =
+        if unstable
+        then nixpkgs
+        else nixpkgs-stable;
+      homeManagerModule =
+        if unstable
+        then home-manager-unstable.nixosModules.home-manager
+        else home-manager-stable.nixosModules.home-manager;
+      specialArgs = {
+        inherit inputs;
+        hostname = name;
+      };
     }) (defs.nixos or {});
+
+    mkNixosSet = nixpkgs.lib.mapAttrs (_: mkNixosHost) nixosHostParams;
+
+    # Per-host { pkgs, nixpkgsSrc, specialArgs, modules } for colmena.
+    nixosHostArgs = nixpkgs.lib.mapAttrs (_: p:
+      {inherit (p) pkgs nixpkgsSrc;}
+      // mkNixosArgs (removeAttrs p ["system" "pkgs" "nixpkgsSrc"]))
+    nixosHostParams;
 
     mkHomeSet = nixpkgs.lib.mapAttrs' (name: spec: {
       name = name;
@@ -166,6 +164,7 @@
     darwinConfigurations = mkDarwinSet;
     nixosConfigurations = mkNixosSet;
     homeConfigurations = mkHomeSet;
+    inherit nixosHostArgs;
     hosts = {
       darwin = builtins.attrNames mkDarwinSet;
       nixos = builtins.attrNames mkNixosSet;

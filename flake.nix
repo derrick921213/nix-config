@@ -62,25 +62,29 @@
       overlays = [nixgl.overlay];
     };
     defs = import (self + "/hosts/defs.nix") {inherit self inputs;};
+    hostArgs = baseOutputs.nixosHostArgs;
+    # Same modules/specialArgs/pkgs as nixosConfigurations, plus deployment.
     hiveHosts =
       nixpkgs.lib.mapAttrs
-      (
-        hostName: spec: {
-          name,
-          nodes,
-          ...
-        }: {
-          deployment =
-            if spec ? deployment
-            then spec.deployment
-            else throw "Missing deployment in hosts/nixos/${hostName}/meta.nix";
-          imports = baseOutputs.nixosConfigurations.${hostName}._module.args.modules 
-                  or [(baseOutputs.nixosConfigurations.${hostName}.extendModules {})];
-        }
-      )
+      (hostName: spec: {
+        deployment =
+          spec.deployment
+          or (throw "Missing deployment in hosts/nixos/${hostName}/meta.nix");
+        imports =
+          hostArgs.${hostName}.modules
+          ++ [
+            # What nixpkgs' flake nixosSystem injects; keeps colmena drv == nixosConfigurations drv.
+            (let
+              src = hostArgs.${hostName}.nixpkgsSrc;
+            in {
+              nixpkgs.flake.source = src.outPath;
+              system.nixos.versionSuffix = src.lib.trivial.versionSuffix;
+              system.nixos.revision = src.rev;
+            })
+          ];
+      })
       (defs.nixos or {});
-    mkDeployNodes = system: let
-    in
+    deployNodes =
       (nixpkgs.lib.mapAttrs' (name: spec: let
         nodeSystem = spec.system or "x86_64-linux";
         deploy-lib = deploy-rs.lib.${nodeSystem};
@@ -117,20 +121,23 @@
         };
       }) (defs.hm or {}));
   in
-    baseOutputs
+    removeAttrs baseOutputs ["nixosHostArgs"]
     // {
       colmenaHive = colmena.lib.makeHive ({
           meta = {
+            # Fallback only; every node gets its own pkgs (arch + channel) below.
             nixpkgs = import nixpkgs-stable {
               system = "x86_64-linux";
               config.allowUnfree = true;
             };
+            nodeNixpkgs = nixpkgs.lib.mapAttrs (_: a: a.pkgs) hostArgs;
+            nodeSpecialArgs = nixpkgs.lib.mapAttrs (_: a: a.specialArgs) hostArgs;
           };
         }
         // hiveHosts);
     }
     // {
-      deploy.nodes = mkDeployNodes "aarch64-darwin";
+      deploy.nodes = deployNodes;
     }
     // flake-utils.lib.eachDefaultSystem (system: let
       pkgs = import nixpkgs {inherit system;};
