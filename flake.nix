@@ -38,6 +38,10 @@
     flake-utils.url = "github:numtide/flake-utils";
     deploy-rs.url = "github:serokell/deploy-rs";
     snappy-switcher.url = "github:OpalAayan/snappy-switcher";
+    sops-nix = {
+      url = "github:Mic92/sops-nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
   outputs = inputs @ {
     self,
@@ -152,6 +156,9 @@
           colmena.packages.${system}.colmena
           deploy-rs.packages.${system}.deploy-rs
           pkgs.hyprls
+          pkgs.sops
+          pkgs.age
+          pkgs.ssh-to-age
           home-manager-unstable.packages.${system}.home-manager
         ];
       };

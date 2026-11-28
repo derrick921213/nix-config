@@ -88,3 +88,12 @@ capply-on host *args="":
 # 傳送 SSH Key 到遠端
 upload-ssh-key user host:
     @ssh-copy-id -i ~/.ssh/id_rsa.pub {{user}}@{{host}}
+# ---------- Secrets (sops-nix) ----------
+
+# 編輯加密的 secrets
+@secrets:
+    sops secrets/secrets.yaml
+
+# .sops.yaml 改了 recipients 後重新加密
+@secrets-rekey:
+    sops updatekeys secrets/secrets.yaml

@@ -1,0 +1,19 @@
+# Recipients allowed to decrypt secrets/*.yaml.
+# After editing keys here: sops updatekeys secrets/secrets.yaml
+keys:
+  # Admin (you): age public key from `age-keygen -y ~/.config/sops/age/keys.txt`
+  - &admin age1REPLACE_ME_ADMIN
+  # Hosts: `ssh-keyscan -t ed25519 <ip> | ssh-to-age` (or on host: ssh-to-age < /etc/ssh/ssh_host_ed25519_key.pub)
+  - &nixos-comp age1REPLACE_ME_NIXOS_COMP
+  - &nixos-comp-test age1REPLACE_ME_NIXOS_COMP_TEST
+  - &nixos-server age1REPLACE_ME_NIXOS_SERVER
+  - &nixos-usb age1REPLACE_ME_NIXOS_USB
+creation_rules:
+  - path_regex: secrets/[^/]+\.yaml$
+    key_groups:
+      - age:
+          - *admin
+          - *nixos-comp
+          - *nixos-comp-test
+          - *nixos-server
+          - *nixos-usb
