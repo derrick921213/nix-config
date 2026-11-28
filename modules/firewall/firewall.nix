@@ -9,7 +9,8 @@
 in {
   networking.firewall = {
     enable = true;
-    trustedInterfaces = ["docker0" "br-bb0edbc530c2"];
+    # Machine-specific bridges (e.g. docker compose br-xxxx) go in meta.trustedInterfaces.
+    trustedInterfaces = ["docker0"] ++ (hostMeta.trustedInterfaces or []);
     allowedTCPPorts = lib.mkMerge [
       (lib.mkIf (hasTag "web") [80 443])
       (lib.mkIf (hasTag "minecraft") [25565])

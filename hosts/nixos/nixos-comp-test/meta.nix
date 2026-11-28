@@ -9,11 +9,11 @@
   remoteBuild = true;
   diskDevice = "/dev/sda";
   extraModules = [
-    (self + "/modules/filewall/firewall.nix")
+    (self + "/modules/firewall/firewall.nix")
+    (self + "/modules/desktop/base.nix")
     (self + "/modules/virtualisation/docker.nix")
     inputs.disko.nixosModules.disko
-    inputs.nix-ld.nixosModules.nix-ld
-    ./disko.nix
+    (self + "/modules/disko/btrfs.nix")
     ./hardware-configuration.nix
   ];
   firewall-tags = ["ssh" "web" "maygod" "npm"];

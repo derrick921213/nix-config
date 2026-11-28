@@ -9,7 +9,8 @@
   remoteBuild = true;
   diskDevice = "/dev/sda";
   extraModules = [
-    (self + "/modules/filewall/firewall.nix")
+    (self + "/modules/firewall/firewall.nix")
+    (self + "/modules/desktop/base.nix")
     (self + "/modules/desktop/greetd.nix")
     (self + "/modules/desktop/hyprland.nix")
     (self + "/modules/desktop/qtile.nix")
@@ -17,8 +18,7 @@
     (self + "/modules/virtualisation/docker.nix")
     (self + "/modules/virtualisation/virt-qemu.nix")
     # inputs.disko.nixosModules.disko
-    inputs.nix-ld.nixosModules.nix-ld
-    # ./disko.nix
+    # (self + "/modules/disko/btrfs.nix")
   ];
   firewall-tags = ["ssh" "web"];
   pkgsChannel = "stable";

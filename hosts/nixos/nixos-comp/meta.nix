@@ -9,7 +9,8 @@
   remoteBuild = true;
   diskDevice = "/dev/nvme0n1";
   extraModules = [
-    (self + "/modules/filewall/firewall.nix")
+    (self + "/modules/firewall/firewall.nix")
+    (self + "/modules/desktop/base.nix")
     (self + "/modules/desktop/greetd.nix")
     (self + "/modules/desktop/hyprland.nix")
     (self + "/modules/desktop/qtile.nix")
@@ -21,10 +22,10 @@
     (self + "/modules/sound/sound-manage.nix")
     (self + "/modules/virtualisation/scrcpy.nix")
     # inputs.disko.nixosModules.disko
-    inputs.nix-ld.nixosModules.nix-ld
-    # ./disko.nix
+    # (self + "/modules/disko/btrfs.nix")
     ./hardware-configuration.nix
   ];
+  trustedInterfaces = ["br-bb0edbc530c2"]; # docker compose bridge on this machine
   firewall-tags = ["ssh" "web" "maygod" "npm" "localsend" "vnc"];
   pkgsChannel = "stable";
   deployment = {
