@@ -1,4 +1,8 @@
-{...}: let
+{
+  config,
+  lib,
+  ...
+}: let
 in {
   imports = [../core.nix];
   home.username = "derrick";
