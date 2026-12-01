@@ -38,10 +38,9 @@
     flake-utils.url = "github:numtide/flake-utils";
     deploy-rs.url = "github:serokell/deploy-rs";
     snappy-switcher.url = "github:OpalAayan/snappy-switcher";
-    sops-nix = {
-      url = "github:Mic92/sops-nix";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
+    # ponytail: no nixpkgs follows; sops-nix needs a Go newer than our pinned nixpkgs.
+    # Re-add `inputs.nixpkgs.follows = "nixpkgs";` after `nix flake update nixpkgs`.
+    sops-nix.url = "github:Mic92/sops-nix";
   };
   outputs = inputs @ {
     self,

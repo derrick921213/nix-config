@@ -5,8 +5,11 @@
   inputs,
   self,
   user,
+  pkgs,
   ...
-}: {
+}: let
+  sopsPkgs = inputs.sops-nix.packages.${pkgs.stdenv.hostPlatform.system};
+in {
   imports = [
     ./core.nix
     inputs.nix-ld.nixosModules.nix-ld
@@ -20,6 +23,10 @@
     age.sshKeyPaths = ["/etc/ssh/ssh_host_ed25519_key"];
     # Decrypted before users are created, into /run/secrets-for-users.
     secrets."user-password".neededForUsers = true;
+    # sops-nix master needs Go >= 1.26; host pkgs (stable 25.11) ship older Go, so
+    # build it from sops-nix's own nixpkgs instead.
+    package = sopsPkgs.sops-install-secrets;
+    validationPackage = sopsPkgs.sops-install-secrets;
   };
 
   users.users.${user} = {
