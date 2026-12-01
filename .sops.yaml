@@ -1,10 +1,12 @@
 keys:
   - &admin age179849dd8gcx7njhjpmvmchsh7ufnf87mjc32h0r07fppqg4gd4tsa7r7va
+  - &px-vm-1 age1d39c040r2zmg733m20thtgxedzamm6jeh9yjwvss3n4xxk3z7yks22vks7
   # Hosts: `ssh-keyscan -t ed25519 <ip> | ssh-to-age` (or on host: ssh-to-age < /etc/ssh/ssh_host_ed25519_key.pub)
 
 groups:
   - &common_hosts
     - *admin
+    - *px-vm-1
   
   - &shared_hosts
     - *admin
