@@ -92,7 +92,7 @@ upload-ssh-key user host:
 
 # 編輯加密的 secrets
 @secrets:
-    sops secrets/secrets.yaml
+    sops secrets/common/secrets.yaml
 
 # .sops.yaml 改了 recipients 後重新加密
 @secrets-rekey:
