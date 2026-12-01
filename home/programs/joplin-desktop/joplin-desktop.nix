@@ -1,5 +1,10 @@
-{...}: {
+{
+  pkgs,
+  lib,
+  ...
+}: {
   programs.joplin-desktop = {
-    enable = true;
+    # Shared across darwin/linux hosts: only enable where the package builds.
+    enable = lib.meta.availableOn pkgs.stdenv.hostPlatform pkgs.joplin-desktop;
   };
 }

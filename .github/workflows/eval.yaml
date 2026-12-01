@@ -1,0 +1,35 @@
+name: Eval ❄️ Hosts
+
+on:
+  push:
+    branches:
+      - main
+      - develop
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  eval:
+    name: Eval all hosts
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: DeterminateSystems/nix-installer-action@v21
+      - uses: DeterminateSystems/magic-nix-cache-action@v13
+        with:
+          use-flakehub: false
+      # Eval only (drvPath), no build. Hosts discovered from flake outputs, so new hosts are covered automatically.
+      # sops secrets stay encrypted: eval only references the file path, no key needed.
+      - name: Evaluate configurations
+        run: |
+          fail=0
+          check() {
+            echo "::group::$1"
+            if nix eval --raw ".#$1" >/dev/null; then echo "ok"; else echo "::error::eval failed: $1"; fail=1; fi
+            echo "::endgroup::"
+          }
+          hosts() { nix eval --json ".#$1" --apply builtins.attrNames | jq -r '.[]'; }
+          for h in $(hosts nixosConfigurations); do check "nixosConfigurations.$h.config.system.build.toplevel.drvPath"; done
+          for h in $(hosts darwinConfigurations); do check "darwinConfigurations.$h.system.drvPath"; done
+          for h in $(hosts homeConfigurations); do check "homeConfigurations.$h.activationPackage.drvPath"; done
+          exit $fail

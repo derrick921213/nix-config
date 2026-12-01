@@ -12,6 +12,12 @@ in {
       content = {
         type = "gpt";
         partitions = {
+          # BIOS boot for GRUB on legacy firmware; unused (harmless) on UEFI.
+          boot = {
+            size = "1M";
+            type = "EF02";
+            priority = 1;
+          };
           ESP = {
             size = "512M";
             type = "EF00";

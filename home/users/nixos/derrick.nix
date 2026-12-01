@@ -6,8 +6,6 @@ in {
     ../../profiles/qtile.nix
     ./programs/rofi.nix
   ];
-  home.username = "derrick";
-  home.homeDirectory = "/home/derrick";
   xdg.enable = true;
   home.pointerCursor = {
     gtk.enable = true;

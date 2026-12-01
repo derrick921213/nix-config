@@ -24,59 +24,65 @@
     user,
     hostModule,
     pkgs,
-    specialArgs ? {},
-  }:
-    nix-darwin.lib.darwinSystem {
-      inherit system pkgs;
-      specialArgs = specialArgs // {inherit self user;};
-      modules = [
-        hostModule
-        (import (self + "/hosts/common/darwin-common.nix"))
-      ];
-    };
-
-  mkNixosHost = {
-    system,
-    user,
-    hostModule,
-    pkgs,
-    nixpkgsSrc,
-    stateVersion ? "25.11",
-    homeManagerModule,
     extraModules ? [],
     hostMeta ? {},
     specialArgs ? {},
   }:
-    nixpkgsSrc.lib.nixosSystem {
+    nix-darwin.lib.darwinSystem {
       inherit system pkgs;
       specialArgs = specialArgs // {inherit self user hostMeta;};
       modules =
         [
           hostModule
-          homeManagerModule
-          {system.stateVersion = stateVersion;}
-          (import (self + "/hosts/common/nixos-common.nix"))
-          #home-manager-stable.nixosModules.home-manager
-          # {
-          #   home-manager.useGlobalPkgs = true;
-          #   home-manager.useUserPackages = true;
-          #   home-manager.extraSpecialArgs = {inherit inputs self user;};
-          # }
+          (import (self + "/hosts/common/darwin-common.nix"))
         ]
         ++ extraModules;
     };
+
+  # Shared by nixosSystem and colmena, so both evaluate the same host.
+  mkNixosArgs = {
+    user,
+    hostModule,
+    stateVersion ? "25.11",
+    homeManagerModule,
+    extraModules ? [],
+    hostMeta ? {},
+    specialArgs ? {},
+  }: {
+    specialArgs = specialArgs // {inherit self user hostMeta;};
+    modules =
+      [
+        hostModule
+        homeManagerModule
+        {system.stateVersion = stateVersion;}
+        (import (self + "/hosts/common/nixos-common.nix"))
+      ]
+      ++ extraModules;
+  };
+
+  mkNixosHost = {
+    system,
+    pkgs,
+    nixpkgsSrc,
+    ...
+  } @ args:
+    nixpkgsSrc.lib.nixosSystem ({inherit system pkgs;}
+      // mkNixosArgs (removeAttrs args ["system" "pkgs" "nixpkgsSrc"]));
 
   mkHome = {
     system,
     user,
     homeModule,
     pkgs,
+    homeManagerSrc ? home-manager-unstable,
+    extraModules ? [],
+    hostMeta ? {},
     extraSpecialArgs ? {},
   }:
-    home-manager-unstable.lib.homeManagerConfiguration {
+    homeManagerSrc.lib.homeManagerConfiguration {
       inherit pkgs;
-      modules = [homeModule];
-      extraSpecialArgs = extraSpecialArgs // {inherit self user;};
+      modules = [homeModule] ++ extraModules;
+      extraSpecialArgs = extraSpecialArgs // {inherit self user hostMeta;};
     };
 
   mkOutputs = {
@@ -86,7 +92,6 @@
   }: let
     defs = import (self + "/hosts/defs.nix") {inherit self inputs;};
 
-    # mkPkgs = system: mkPkgsFor {inherit system overlays allowUnfree;};
     mkPkgsUnstable = system:
       mkPkgsFor {
         inherit system overlays allowUnfree;
@@ -105,7 +110,10 @@
         system = spec.system;
         user = spec.user;
         hostModule = spec.module;
+        # ponytail: darwin always tracks unstable (nix-darwin master); pkgsChannel ignored here.
         pkgs = mkPkgsUnstable spec.system;
+        extraModules = spec.extraModules or [];
+        hostMeta = spec;
         specialArgs = {
           inherit inputs;
           hostname = name;
@@ -113,49 +121,59 @@
       };
     }) (defs.darwin or {});
 
-    mkNixosSet = nixpkgs.lib.mapAttrs' (name: spec: {
-      name = name;
-      value = let
-        channel = spec.pkgsChannel or "stable";
-        pkgs' =
-          if channel == "unstable"
-          then mkPkgsUnstable spec.system
-          else mkPkgsStable spec.system;
-
-        homeManagerModule' =
-          if channel == "unstable"
-          then home-manager-unstable.nixosModules.home-manager
-          else home-manager-stable.nixosModules.home-manager;
-
-        nixpkgsSrc' =
-          if channel == "unstable"
-          then nixpkgs
-          else nixpkgs-stable;
-      in
-        mkNixosHost {
-          system = spec.system;
-          user = spec.user;
-          hostModule = spec.module;
-          stateVersion = spec.stateVersion or "25.11";
-          extraModules = spec.extraModules or [];
-          hostMeta = spec;
-          pkgs = pkgs';
-          nixpkgsSrc = nixpkgsSrc';
-          homeManagerModule = homeManagerModule';
-          specialArgs = {
-            inherit inputs;
-            hostname = name;
-          };
-        };
+    nixosHostParams = nixpkgs.lib.mapAttrs (name: spec: let
+      unstable = (spec.pkgsChannel or "stable") == "unstable";
+    in {
+      system = spec.system;
+      user = spec.user;
+      hostModule = spec.module;
+      stateVersion = spec.stateVersion or "25.11";
+      extraModules = spec.extraModules or [];
+      hostMeta = spec;
+      pkgs =
+        if unstable
+        then mkPkgsUnstable spec.system
+        else mkPkgsStable spec.system;
+      nixpkgsSrc =
+        if unstable
+        then nixpkgs
+        else nixpkgs-stable;
+      homeManagerModule =
+        if unstable
+        then home-manager-unstable.nixosModules.home-manager
+        else home-manager-stable.nixosModules.home-manager;
+      specialArgs = {
+        inherit inputs;
+        hostname = name;
+      };
     }) (defs.nixos or {});
 
-    mkHomeSet = nixpkgs.lib.mapAttrs' (name: spec: {
+    mkNixosSet = nixpkgs.lib.mapAttrs (_: mkNixosHost) nixosHostParams;
+
+    # Per-host { pkgs, nixpkgsSrc, specialArgs, modules } for colmena.
+    nixosHostArgs = nixpkgs.lib.mapAttrs (_: p:
+      {inherit (p) pkgs nixpkgsSrc;}
+      // mkNixosArgs (removeAttrs p ["system" "pkgs" "nixpkgsSrc"]))
+    nixosHostParams;
+
+    mkHomeSet = nixpkgs.lib.mapAttrs' (name: spec: let
+      stable = (spec.pkgsChannel or "unstable") == "stable";
+    in {
       name = name;
       value = mkHome {
         system = spec.system;
         user = spec.user;
         homeModule = spec.module;
-        pkgs = mkPkgsUnstable spec.system;
+        pkgs =
+          if stable
+          then mkPkgsStable spec.system
+          else mkPkgsUnstable spec.system;
+        homeManagerSrc =
+          if stable
+          then home-manager-stable
+          else home-manager-unstable;
+        extraModules = spec.extraModules or [];
+        hostMeta = spec;
         extraSpecialArgs = {
           inherit inputs;
           hostname = name;
@@ -166,6 +184,7 @@
     darwinConfigurations = mkDarwinSet;
     nixosConfigurations = mkNixosSet;
     homeConfigurations = mkHomeSet;
+    inherit nixosHostArgs;
     hosts = {
       darwin = builtins.attrNames mkDarwinSet;
       nixos = builtins.attrNames mkNixosSet;

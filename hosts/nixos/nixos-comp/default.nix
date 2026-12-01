@@ -142,12 +142,6 @@ in {
   environment.variables = {
     GASKPASS = "${pkgs.kdePackages.kdialog}/bin/kdialog";
   };
-  services.openssh = {
-    enable = true;
-    settings = {
-      PermitRootLogin = "no";
-    };
-  };
   # security.pki.certificateFiles = [
   #   ./AD_RootCA.pem
   # ];
