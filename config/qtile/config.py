@@ -6,6 +6,7 @@ import os
 import subprocess
 from typing import Callable, Optional
 
+reconfigure_screens = True
 MOD = "mod4"
 ALT = "mod1"
 SHIFT = "shift"

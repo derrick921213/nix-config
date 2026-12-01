@@ -1,3 +1,4 @@
 #!/usr/bin/env bash
-vmware-user-suid-wrapper
+# vmware-user-suid-wrapper
+spice-vdagent
 fcitx5 -d
