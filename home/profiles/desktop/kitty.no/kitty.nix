@@ -1,6 +1,10 @@
-{pkgs, ...}: {
+{
+  pkgs,
+  configLink,
+  ...
+}: {
   home.packages = with pkgs; [
     kitty
   ];
-  home.file.".config/kitty/kitty.conf".source = ./kitty/kitty.conf;
+  xdg.configFile."kitty/kitty.conf".source = configLink "common/kitty/kitty.conf";
 }

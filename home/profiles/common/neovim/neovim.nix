@@ -1,4 +1,8 @@
-{pkgs, ...}: {
+{
+  pkgs,
+  configLink,
+  ...
+}: {
   home.packages = with pkgs; [
     neovim
     rust-analyzer
@@ -12,5 +16,5 @@
     ripgrep
     lazygit
   ];
-  home.file.".config/nvim/init.lua".source = ./init.lua;
+  xdg.configFile."nvim/init.lua".source = configLink "common/nvim/init.lua";
 }

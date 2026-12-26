@@ -6,6 +6,7 @@
   system = "x86_64-linux";
   user = "derrick";
   profile = "desktop";
+  repoPath = "/home/derrick/nix-config";
   hostip = "172.16.125.144";
   remoteBuild = true;
   diskDevice = "/dev/nvme0n1";

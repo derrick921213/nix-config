@@ -17,6 +17,8 @@ sudo fs_usage -w | grep plist
   user = "derrick";
   # 使用者層要載入的程式："desktop" 或 "server"（必填）
   profile = "desktop";
+  # [可選] 本機 repo 路徑；設定後 config/ 會以可寫連結接上
+  repoPath = "/home/derrick/nix-config";
   # NixOS 相容性版本。重要：除非進行數據遷移，否則應維持安裝時的版本
   stateVersion = "25.11";
 
@@ -67,6 +69,7 @@ sudo fs_usage -w | grep plist
 | `home/profiles/common/` | 每台都裝的基本程式（CLI） | 自動 |
 | `home/profiles/desktop/` | 桌面程式 | `profile = "desktop"` 時自動 |
 | `home/profiles/server/` | 伺服器專用程式 | `profile = "server"` 時自動 |
+| `config/{common,darwin,hm,nixos}/` | 程式的原始設定檔，連結到 `~/.config` | 由對應程式的 `.nix` 用 `configLink` 連結 |
 | `modules/nixos/`、`modules/darwin/` | 系統功能 | 在主機 `meta.nix` 的 `extraModules` 列出 |
 | `hosts/<平台>/<主機>/` | 單一主機 | 自動 |
 
@@ -75,6 +78,7 @@ sudo fs_usage -w | grep plist
 - 平台：`darwin` 是 macOS，`nixos` 是 NixOS，`hm` 是只用 Home Manager 的其他 Linux。
 - `<name>/<name>.nix`：資料夾與檔案同名才會載入。
 - 資料夾結尾是 `.no` 就忽略。只有一台不要時，在該主機用 `lib.mkForce false`。
+- `meta.nix` 有設 `repoPath`（本機 repo 路徑）時，`config/` 以可寫連結接上，改檔立即生效，repo 不能搬家；沒設時是唯讀副本，要重新部署才更新。
 
 ## macOS：`YENKAIMacBookPro-7`
 - Determinate Nix 管 daemon，自訂設定在 `modules/darwin/nix/determinate.nix`。

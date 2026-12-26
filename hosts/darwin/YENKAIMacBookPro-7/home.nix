@@ -1,6 +1,10 @@
 # Home settings that only make sense on this machine.
-{lib, ...}: {
-  home.file.".vimrc".source = ./vimrc;
+{
+  lib,
+  configLink,
+  ...
+}: {
+  home.file.".vimrc".source = configLink "darwin/vim/vimrc";
 
   programs = {
     # Already installed outside Nix; managing them would replace existing

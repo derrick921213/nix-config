@@ -1,11 +1,9 @@
 {
-  config,
+  configLink,
   pkgs,
   self,
   ...
 }: let
-  dotfiles = "${config.home.homeDirectory}/nix-config/config";
-  create_symlink = name: config.lib.file.mkOutOfStoreSymlink "${dotfiles}/${name}";
   targetConfigs = ["foot" "hypr" "waybar" "snappy-switcher"];
 in {
   programs.foot.enable = true;
@@ -21,7 +19,7 @@ in {
   };
 
   xdg.configFile = pkgs.lib.genAttrs targetConfigs (name: {
-    source = create_symlink name;
+    source = configLink "nixos/${name}";
     recursive = false;
   });
 

@@ -2,6 +2,7 @@
   system = "aarch64-darwin";
   user = "derrick";
   profile = "desktop";
+  repoPath = "/Users/derrick/Documents/Program/Nix/nix-config";
   extraModules = [
     (self + "/modules/darwin/nix/determinate.nix")
     (self + "/modules/darwin/homebrew/existing.nix")

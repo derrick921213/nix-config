@@ -1,5 +1,11 @@
 # GTK, cursor, office suite and default applications.
-{pkgs, ...}: {
+{
+  pkgs,
+  configLink,
+  ...
+}: {
+  # Used by the desktop entry in modules/nixos/virtualisation/uxplay.nix.
+  xdg.configFile."icon".source = configLink "nixos/icon";
   home.pointerCursor = {
     gtk.enable = true;
     x11.enable = true;

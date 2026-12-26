@@ -6,6 +6,7 @@
   system = "x86_64-linux";
   user = "derrick";
   profile = "desktop";
+  repoPath = "/home/derrick/nix-config";
   hostip = "192.168.1.106";
   remoteBuild = true;
   diskDevice = "/dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_drive-scsi0";
