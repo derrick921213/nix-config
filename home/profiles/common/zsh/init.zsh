@@ -6,7 +6,7 @@ unsetopt prompt_cr prompt_sp
 bindkey -e
 compdef ll=eza la=eza lt=eza ls=eza
 
-zstyle ':completion:*' matcher-list 'm:{a-za-z}={a-za-z}' 'r:|[._-]=* r:|=*' 'l:|=* r:|=*'
+zstyle ':completion:*' matcher-list 'm:{a-zA-Z}={A-Za-z}' 'r:|[._-]=* r:|=*' 'l:|=* r:|=*'
 zstyle ':completion:*' menu yes select
 
 export DIRENV_LOG_FORMAT=""

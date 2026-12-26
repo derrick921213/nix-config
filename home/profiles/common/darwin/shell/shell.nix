@@ -1,6 +1,10 @@
-{lib, ...}: {
+{
+  lib,
+  hostMeta,
+  ...
+}: {
   programs.zsh = {
-    shellAliases.mac-rebuild = "sudo darwin-rebuild switch --flake ~/.config/nix-config#$(scutil --get LocalHostName)";
+    shellAliases.mac-rebuild = "sudo darwin-rebuild switch --flake ${hostMeta.repoPath or "~/.config/nix-config"}#$(scutil --get LocalHostName)";
 
     profileExtra = lib.mkBefore ''
       if [[ -x /opt/homebrew/bin/brew ]]; then
