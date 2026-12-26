@@ -14,4 +14,14 @@ in {
     "iina"
     "dropshelf"
   ];
+
+  # Overrides of the modules/darwin defaults.
+  system.defaults = {
+    dock.autohide = false;
+    NSGlobalDomain = {
+      KeyRepeat = 2;
+      InitialKeyRepeat = 15;
+      "com.apple.swipescrolldirection" = false;
+    };
+  };
 }

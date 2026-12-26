@@ -1,3 +1,3 @@
 {lib, ...}: {
-  system.defaults.dock.autohide = lib.mkDefault false;
+  system.defaults.dock.autohide = lib.mkDefault true;
 }
