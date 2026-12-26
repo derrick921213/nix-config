@@ -1,10 +1,16 @@
 {
   config,
   lib,
+  self,
+  hostMeta,
   ...
-}: let
-in {
-  imports = [../core.nix];
+}: {
+  imports =
+    [../core.nix]
+    ++ import (self + "/home/layers.nix") {
+      inherit self hostMeta;
+      platform = "darwin";
+    };
   home.activation.fixNixProfile = lib.hm.dag.entryAfter ["writeBoundary"] ''
     target="/etc/profiles/per-user/${config.home.username}"
     link="$HOME/.nix-profile"

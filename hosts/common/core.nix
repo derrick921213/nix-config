@@ -4,6 +4,7 @@
   self,
   user,
   hostname,
+  hostMeta,
   ...
 }: {
   nix = {
@@ -70,7 +71,7 @@
     useGlobalPkgs = true;
     useUserPackages = true;
     extraSpecialArgs = {
-      inherit inputs self user;
+      inherit inputs self user hostMeta;
       isDarwin = pkgs.stdenv.hostPlatform.isDarwin;
     };
     backupFileExtension = "backup";

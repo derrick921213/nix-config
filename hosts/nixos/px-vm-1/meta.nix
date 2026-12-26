@@ -5,19 +5,20 @@
 }: {
   system = "x86_64-linux";
   user = "derrick";
+  profile = "desktop";
   hostip = "192.168.1.106";
   remoteBuild = true;
   diskDevice = "/dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_drive-scsi0";
   extraModules = [
     inputs.disko.nixosModules.disko
-    (self + "/modules/disko/btrfs.nix")
-    (self + "/modules/firewall/firewall.nix")
-    (self + "/modules/desktop/base.nix")
-    (self + "/modules/desktop/greetd.nix")
-    (self + "/modules/desktop/hyprland.nix")
-    (self + "/modules/desktop/qtile.nix")
-    (self + "/modules/filemanager/dolphin.nix")
-    (self + "/modules/sound/sound-manage.nix")
+    (self + "/modules/nixos/disko/btrfs.nix")
+    (self + "/modules/nixos/firewall/firewall.nix")
+    (self + "/modules/nixos/desktop/base.nix")
+    (self + "/modules/nixos/desktop/greetd.nix")
+    (self + "/modules/nixos/desktop/hyprland.nix")
+    (self + "/modules/nixos/desktop/qtile.nix")
+    (self + "/modules/nixos/filemanager/dolphin.nix")
+    (self + "/modules/nixos/sound/sound-manage.nix")
     ./hardware-configuration.nix
   ];
   firewall-tags = ["ssh"];

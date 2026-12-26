@@ -1,4 +1,12 @@
-{...}: {
+{self, ...}: {
   system = "aarch64-darwin";
   user = "derrick";
+  profile = "desktop";
+  extraModules = [
+    (self + "/modules/darwin/homebrew/declarative.nix")
+    (self + "/modules/darwin/security/touch-id.nix")
+    (self + "/modules/darwin/desktop/dock.nix")
+    (self + "/modules/darwin/desktop/finder.nix")
+    (self + "/modules/darwin/desktop/input.nix")
+  ];
 }

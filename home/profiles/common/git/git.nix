@@ -1,8 +1,8 @@
 {...}: {
   programs.git = {
     enable = true;
+    ignores = ["**/.claude/settings.local.json"];
     settings = {
-      credential.helper = "libsecret";
       user = {
         email = "dlin12457@gmail.com";
         name = "derrick921213";

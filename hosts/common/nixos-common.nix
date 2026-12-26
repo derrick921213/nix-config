@@ -1,5 +1,5 @@
 # Baseline for every NixOS host (desktop or server).
-# Desktop-only bits live in modules/desktop/base.nix.
+# Desktop-only bits live in modules/nixos/desktop/base.nix.
 {
   config,
   inputs,

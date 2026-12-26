@@ -1,6 +1,5 @@
 {
   pkgs,
-  self,
   user,
   ...
 }: {
@@ -10,7 +9,4 @@
     if pkgs.stdenv.hostPlatform.isDarwin
     then "/Users/${user}"
     else "/home/${user}";
-  imports = [
-    (self + "/home/programs")
-  ];
 }

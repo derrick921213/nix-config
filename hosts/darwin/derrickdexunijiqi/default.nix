@@ -7,7 +7,7 @@
 in {
   imports =
     auto.importsFromDir ./.;
-  # environment.systemPackages = with pkgs; [ ... ];
+  environment.systemPackages = with pkgs; [iterm2];
   homebrew.casks = [
     "hammerspoon"
     "firefox"

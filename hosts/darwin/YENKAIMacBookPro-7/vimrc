@@ -1,0 +1,365 @@
+syntax enable
+filetype off
+filetype plugin indent on    " required
+"----------設定基礎vim----------
+set nocompatible
+set backspace=indent,eol,start
+set rtp+=~/.vim/bundle/Vundle.vim
+set smartindent
+set tabstop=4
+set hlsearch
+set shiftwidth=4
+set expandtab
+set number
+set cindent
+set showmatch
+set fenc=utf-8
+set t_Co=256
+set smarttab
+set ruler
+set autoindent
+set rnu
+set nocompatible
+set encoding=utf-8
+set nobackup
+set nowritebackup
+set updatetime=300
+set signcolumn=yes
+set background=dark
+set splitright
+"----------設定基礎vim結束----------
+"----------vim插件vundle----------
+call vundle#begin('~/vimfiles/bundle')
+Plugin 'VundleVim/Vundle.vim'
+"Plugin 'junegunn/rainbow_parentheses.vim'
+Plugin 'rust-lang/rust.vim'
+Plugin 'preservim/nerdtree'
+Plugin 'klen/python-mode'
+Plugin 'itchyny/lightline.vim'
+Plugin 'scrooloose/nerdcommenter'
+Plugin 'vim-syntastic/syntastic'
+Plugin 'jiangmiao/auto-pairs'
+Plugin 'xuyuanp/nerdtree-git-plugin'
+Plugin 'gabrielelana/vim-markdown'
+Plugin 'tyru/open-browser.vim'
+Plugin 'kannokanno/previm'
+Plugin 'mattn/emmet-vim'
+Plugin 'Chiel92/vim-autoformat'
+Plugin 'nathanaelkane/vim-indent-guides'
+Plugin 'frazrepo/vim-rainbow'
+Plugin 'artur-shaik/vim-javacomplete2'
+Plugin 'ervandew/supertab'
+call vundle#end()            " required
+"----------vim插件vundle結束----------
+"----------vim插件vim-plug----------
+call plug#begin()
+Plug 'neoclide/coc.nvim', {'branch': 'release'}
+Plug 'vim-airline/vim-airline'
+Plug 'vim-airline/vim-airline-themes'
+Plug 'joshdick/onedark.vim'
+Plug 'preservim/nerdtree'
+Plug 'kadekillary/Turtles'
+Plug 'iamcco/mathjax-support-for-mkdp'
+Plug 'iamcco/markdown-preview.vim'
+call plug#end()
+"----------vim插件vim-plug結束----------
+"----------vim全域變數---------
+let g:airline#extensions#tabline#enabled = 1
+let g:airline#extensions#tabline#left_sep = ''
+let g:airline#extensions#tabline#left_alt_sep = ''
+let g:airline#extensions#tabline#formatter = 'unique_tail'
+let g:airline#extensions#tabline#buffer_nr_show = 1        "显示buffer编号
+let g:airline#extensions#tabline#buffer_nr_format = '%s:'
+let g:airline#extensions#battery#enabled = 1
+let g:airline_left_sep = ''
+let g:airline_left_alt_sep = ''
+let g:airline_theme='onedark'
+let g:indentLine_char = '⦙'
+let g:pymode_python = 'python3'
+let g:rainbow_active = 1
+let g:mkdp_path_to_chrome = "open -a Google\\ Chrome"
+"----------vim全域變數結束---------
+nnoremap <leader>n :NERDTreeFocus<CR>
+nnoremap <C-n> :NERDTree<CR>
+"nnoremap <C-t> :NERDTreeToggle<CR>
+nnoremap <C-f> :NERDTreeFind<CR>
+nnoremap ' ''<ESC>i
+inoremap " ""<ESC>i
+inoremap ( ()<ESC>i
+inoremap [ []<ESC>i
+"inoremap < <><ESC>i
+inoremap { {<CR>}<ESC>O
+inoremap <silent><expr> <TAB>
+      \ coc#pum#visible() ? coc#pum#next(1) :
+      \ CheckBackspace() ? "\<Tab>" :
+      \ coc#refresh()
+inoremap <expr><S-TAB> coc#pum#visible() ? coc#pum#prev(1) : "\<C-h>"
+
+" <C-g>u breaks current undo, please make your own choice
+inoremap <silent><expr> <CR> coc#pum#visible() ? coc#pum#confirm()
+                              \: "\<C-g>u\<CR>\<c-r>=coc#on_enter()\<CR>"
+
+function! CheckBackspace() abort
+  let col = col('.') - 1
+  return !col || getline('.')[col - 1]  =~# '\s'
+endfunction
+
+" Use <c-space> to trigger completion
+if has('nvim')
+  inoremap <silent><expr> <c-space> coc#refresh()
+else
+  inoremap <silent><expr> <c-@> coc#refresh()
+endif
+
+" Use `[g` and `]g` to navigate diagnostics
+" Use `:CocDiagnostics` to get all diagnostics of current buffer in location list
+nmap <silent> [g <Plug>(coc-diagnostic-prev)
+nmap <silent> ]g <Plug>(coc-diagnostic-next)
+
+" GoTo code navigation
+nmap <silent> gd <Plug>(coc-definition)
+nmap <silent> gy <Plug>(coc-type-definition)
+nmap <silent> gi <Plug>(coc-implementation)
+nmap <silent> gr <Plug>(coc-references)
+
+" Use K to show documentation in preview window
+nnoremap <silent> K :call ShowDocumentation()<CR>
+
+function! ShowDocumentation()
+  if CocAction('hasProvider', 'hover')
+    call CocActionAsync('doHover')
+  else
+    call feedkeys('K', 'in')
+  endif
+endfunction
+
+" Highlight the symbol and its references when holding the cursor
+autocmd CursorHold * silent call CocActionAsync('highlight')
+autocmd FileType java setlocal omnifunc=javacomplete#Complete
+au FileType c,cpp,objc,objcpp,py,java call rainbow#load()
+
+" Symbol renaming
+nmap <leader>rn <Plug>(coc-rename)
+
+" Formatting selected code
+xmap <leader>f  <Plug>(coc-format-selected)
+nmap <leader>f  <Plug>(coc-format-selected)
+
+augroup mygroup
+  autocmd!
+  " Setup formatexpr specified filetype(s)
+  autocmd FileType typescript,json setl formatexpr=CocAction('formatSelected')
+  " Update signature help on jump placeholder
+  autocmd User CocJumpPlaceholder call CocActionAsync('showSignatureHelp')
+augroup end
+
+" Applying code actions to the selected code block
+" Example: `<leader>aap` for current paragraph
+xmap <leader>a  <Plug>(coc-codeaction-selected)
+nmap <leader>a  <Plug>(coc-codeaction-selected)
+
+" Remap keys for applying code actions at the cursor position
+nmap <leader>ac  <Plug>(coc-codeaction-cursor)
+" Remap keys for apply code actions affect whole buffer
+nmap <leader>as  <Plug>(coc-codeaction-source)
+" Apply the most preferred quickfix action to fix diagnostic on the current line
+nmap <leader>qf  <Plug>(coc-fix-current)
+
+" Remap keys for applying refactor code actions
+nmap <silent> <leader>re <Plug>(coc-codeaction-refactor)
+xmap <silent> <leader>r  <Plug>(coc-codeaction-refactor-selected)
+nmap <silent> <leader>r  <Plug>(coc-codeaction-refactor-selected)
+
+" Run the Code Lens action on the current line
+nmap <leader>cl  <Plug>(coc-codelens-action)
+
+" Map function and class text objects
+" NOTE: Requires 'textDocument.documentSymbol' support from the language server
+xmap if <Plug>(coc-funcobj-i)
+omap if <Plug>(coc-funcobj-i)
+xmap af <Plug>(coc-funcobj-a)
+omap af <Plug>(coc-funcobj-a)
+xmap ic <Plug>(coc-classobj-i)
+omap ic <Plug>(coc-classobj-i)
+xmap ac <Plug>(coc-classobj-a)
+omap ac <Plug>(coc-classobj-a)
+
+" Remap <C-f> and <C-b> to scroll float windows/popups
+if has('nvim-0.4.0') || has('patch-8.2.0750')
+  nnoremap <silent><nowait><expr> <C-f> coc#float#has_scroll() ? coc#float#scroll(1) : "\<C-f>"
+  nnoremap <silent><nowait><expr> <C-b> coc#float#has_scroll() ? coc#float#scroll(0) : "\<C-b>"
+  inoremap <silent><nowait><expr> <C-f> coc#float#has_scroll() ? "\<c-r>=coc#float#scroll(1)\<cr>" : "\<Right>"
+  inoremap <silent><nowait><expr> <C-b> coc#float#has_scroll() ? "\<c-r>=coc#float#scroll(0)\<cr>" : "\<Left>"
+  vnoremap <silent><nowait><expr> <C-f> coc#float#has_scroll() ? coc#float#scroll(1) : "\<C-f>"
+  vnoremap <silent><nowait><expr> <C-b> coc#float#has_scroll() ? coc#float#scroll(0) : "\<C-b>"
+endif
+
+" Use CTRL-S for selections ranges
+" Requires 'textDocument/selectionRange' support of language server
+nmap <silent> <C-s> <Plug>(coc-range-select)
+xmap <silent> <C-s> <Plug>(coc-range-select)
+
+" Add `:Format` command to format current buffer
+command! -nargs=0 Format :call CocActionAsync('format')
+
+" Add `:Fold` command to fold current buffer
+command! -nargs=? Fold :call     CocAction('fold', <f-args>)
+
+" Add `:OR` command for organize imports of the current buffer
+command! -nargs=0 OR   :call     CocActionAsync('runCommand', 'editor.action.organizeImport')
+
+" Add (Neo)Vim's native statusline support
+" NOTE: Please see `:h coc-status` for integrations with external plugins that
+" provide custom statusline: lightline.vim, vim-airline
+set statusline^=%{coc#status()}%{get(b:,'coc_current_function','')}
+
+" Mappings for CoCList
+" Show all diagnostics
+nnoremap <silent><nowait> <space>a  :<C-u>CocList diagnostics<cr>
+" Manage extensions
+nnoremap <silent><nowait> <space>e  :<C-u>CocList extensions<cr>
+" Show commands
+nnoremap <silent><nowait> <space>c  :<C-u>CocList commands<cr>
+" Find symbol of current document
+nnoremap <silent><nowait> <space>o  :<C-u>CocList outline<cr>
+" Search workspace symbols
+nnoremap <silent><nowait> <space>s  :<C-u>CocList -I symbols<cr>
+" Do default action for next item
+nnoremap <silent><nowait> <space>j  :<C-u>CocNext<CR>
+" Do default action for previous item
+nnoremap <silent><nowait> <space>k  :<C-u>CocPrev<CR>
+" Resume latest coc list
+nnoremap <silent><nowait> <space>p  :<C-u>CocListResume<CR>
+"let g:netrw_banner = 0
+"let g:netrw_liststyle = 3
+"let g:netrw_browse_split = 4
+"let g:netrw_altv = 1
+"let g:netrw_winsize = 15
+"augroup ProjectDrawer
+  "autocmd!
+  "autocmd VimEnter * :Vexplore
+"augroup END
+autocmd StdinReadPre * let s:std_in=1
+autocmd VimEnter * NERDTree | if argc() > 0 || exists("s:std_in") | wincmd p | endif
+"autocmd VimEnter * RainbowParentheses
+autocmd BufEnter * if bufname('#') =~ 'NERD_tree_\d\+' && bufname('%') !~ 'NERD_tree_\d\+' && winnr('$') > 1 |
+    \ let buf=bufnr() | buffer# | execute "normal! \<C-W>w" | execute 'buffer'.buf | endif
+autocmd BufWinEnter * if getcmdwintype() == '' | silent NERDTreeMirror | endif
+let g:previm_open_cmd = 'open -a Google\ Chrome'
+let g:user_emmet_expandabbr_key = '<c-e>'
+autocmd BufWrite *.* :Autoformat
+let g:autoformat_autoindent = 0
+let g:autoformat_retab = 0
+let g:autoformat_remove_trailing_spaces = 0
+" save -> close ALE -> print date -> [execute] run -> open ALE
+function! CompileAndRun()
+    " save only when changed
+    execute "up"
+    execute "ALEDisable"
+    if &filetype == 'markdown'
+        " markdown preview
+        try
+            " Stop before starting and handle exception
+            execute "MarkdownPreviewStop"
+        catch /^Vim:E492:/
+            execute "MarkdownPreview"
+        endtry
+    else
+        if &filetype == 'rust'
+            " execute "!rustc % && time ./%< && rm %<"
+            execute "!time cargo run"
+        elseif &filetype == 'c'
+            execute "!gcc -std=c11 % -o /tmp/a.out && time /tmp/a.out"
+        elseif &filetype == 'cpp'
+            execute "!g++ -std=c++11 % -o /tmp/a.out && time /tmp/a.out"
+        elseif &filetype == 'java'
+            execute "!javac -encoding utf-8 %"
+            execute "!time java %<"
+        elseif &filetype == 'sh'
+            :!%
+        elseif &filetype == 'python'
+            execute "!time python3 %"
+        else
+            redraw
+            echohl WarningMsg
+                echo strftime("   ❖  不支援  ❖ ")
+            echohl NONE
+        endif
+    endif
+endfunction
+
+" --- ↑ ---  快捷鍵配置 --- ↑ ---
+
+" JSON 文字格式化
+" command! JSONFormat :execute '%!python -m json.tool'
+
+command! JSONFormat :execute '%!python -m json.tool'
+\ | :execute '%!python -c "import re,sys;chr=__builtins__.__dict__.get(\"unichr\", chr);sys.stdout.write(re.sub(r\"\\\\u[0-9a-f]{4}\", lambda x: chr(int(\"0x\" + x.group(0)[2:], 16)).encode(\"utf-8\"), sys.stdin.read()))"'
+\ | :set ft=javascript
+\ | :1
+let g:indent_guides_enable_on_vim_startup = 1
+autocmd FileType yaml setlocal ts=2 sts=2 sw=2 expandtab
+autocmd FileType c setlocal ts=4 sts=4 sw=4 expandtab
+func! s:rainbow_parenthsis_load()
+    call rainbow_parenthsis#LoadSquare()
+    call rainbow_parenthsis#LoadRound()
+    call rainbow_parenthsis#Activate()
+endfunc
+au Syntax csc call s:rainbow_parenthsis_load()
+nn <M-1> 1gt
+nn <M-2> 2gt
+nn <M-3> 3gt
+nn <M-4> 4gt
+nn <M-5> 5gt
+nn <M-6> 6gt
+nn <M-7> 7gt
+nn <M-8> 8gt
+nn <M-9> 9gt
+nn <M-0> :tablast<CR>
+colorscheme turtles
+" for normal mode
+map <F5> :call CompileAndRun()<CR>
+noremap <F3> :Autoformat<CR>
+imap <F4> <Plug>(JavaComplete-Imports-AddSmart)
+nmap <F6> <Plug>(JavaComplete-Imports-Add)
+imap <F6> <Plug>(JavaComplete-Imports-Add)
+nmap <F7> <Plug>(JavaComplete-Imports-AddMissing)
+imap <F7> <Plug>(JavaComplete-Imports-AddMissing)
+nmap <F10> <Plug>(JavaComplete-Imports-RemoveUnused)
+imap <F10> <Plug>(JavaComplete-Imports-RemoveUnused)
+map <F5> :call CompileAndRun()<CR>
+noremap <F3> :Autoformat<CR>
+nmap <silent> <F8> <Plug>MarkdownPreview
+" for insert mode
+imap <silent> <F8> <Plug>MarkdownPreview
+" for normal mode
+nmap <silent> <F9> <Plug>StopMarkdownPreview
+" for insert mode
+imap <silent> <F9> <Plug>StopMarkdownPreview
+"shutcut: F2-------------------- Turn on/off the NERDTree
+map <f2> :NERDTreeToggle<cr>
+" modified show map
+let g:NERDTreeDirArrowExpandable = '▸'
+let g:NERDTreeDirArrowCollapsible = '▾'
+let NERDTreeAutoDeleteBuffer=1
+" window position
+let g:NERDTreeWinPos='left'
+let NERDTreeShowHidden=1
+" window size
+let g:NERDTreeWinSize=28
+" window show line number
+let g:NERDTreeShowLineNumbers=0
+" beautiful
+let g:NERDChristmasTree=1
+let g:SuperTabDefaultCompletionType = '<C-x><C-o>'
+let g:rainbow_load_separately = [
+    \ [ '*' , [['(', ')'], ['\[', '\]'], ['{', '}']] ],
+    \ [ '*.tex' , [['(', ')'], ['\[', '\]']] ],
+    \ [ '*.cpp' , [['(', ')'], ['\[', '\]'], ['{', '}']] ],
+    \ [ '*.{html,htm}' , [['(', ')'], ['\[', '\]'], ['{', '}'], ['<\a[^>]*>', '</[^>]*>']] ],
+    \ ]
+
+"let g:rainbow_guifgs = ['RoyalBlue3', 'DarkOrange3', 'DarkOrchid3', 'FireBrick']
+"let g:rainbow_ctermfgs = ['lightblue', 'lightgreen', 'dark orange', 'red', 'magenta']
+let g:rainbow_guifgs = ['Green', 'Blue', 'Yellow', 'Red']
+let g:rainbow_ctermfgs = ['green', 'blue', 'yellow', 'red', 'cyan']
